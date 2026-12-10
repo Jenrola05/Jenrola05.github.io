@@ -16,27 +16,79 @@
       display: grid;
       place-items: center;
       padding: 24px;
+      overflow: hidden;
       background: linear-gradient(135deg, #fff4f6, #f7ecff);
       color: #59384b;
       font-family: Georgia, "Times New Roman", serif;
     }
 
+    #petal-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .falling-petal {
+      position: absolute;
+      top: -30px;
+      left: var(--x);
+      width: var(--size);
+      aspect-ratio: 0.72;
+      border-radius: 100% 0 100% 0;
+      background: var(--petal-color);
+      opacity: 0;
+      filter: drop-shadow(0 2px 3px rgba(100, 55, 85, 0.12));
+      animation: fall var(--duration) linear forwards;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -35px;
+      left: var(--x);
+      color: var(--heart-color);
+      font: var(--size) Arial, sans-serif;
+      opacity: 0;
+      text-shadow: 0 2px 5px rgba(100, 55, 85, 0.15);
+      animation: float-heart var(--duration) ease-in forwards;
+    }
+
     .card {
+      position: relative;
+      z-index: 1;
       width: min(100%, 440px);
       padding: 30px 22px;
       text-align: center;
-      background: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.88);
       border: 1px solid white;
       border-radius: 26px;
       box-shadow: 0 16px 50px rgba(100, 55, 85, 0.15);
     }
 
-    .small-title {
+    .small-title-button {
+      display: inline-block;
       margin: 0 0 6px;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
       color: #a8587a;
+      cursor: pointer;
       font: 700 0.75rem system-ui, sans-serif;
       letter-spacing: 0.18em;
       text-transform: uppercase;
+    }
+
+    .small-title-button:hover {
+      filter: none;
+      text-decoration: underline;
+    }
+
+    .small-title-button:focus-visible {
+      outline: 2px solid #75445f;
+      outline-offset: 4px;
     }
 
     h1 {
@@ -86,7 +138,7 @@
       opacity: 1;
     }
 
-    button {
+    .note-button {
       padding: 13px 21px;
       border: 0;
       border-radius: 999px;
@@ -97,11 +149,11 @@
       box-shadow: 0 7px 18px rgba(168, 92, 145, 0.25);
     }
 
-    button:hover {
+    .note-button:hover {
       filter: brightness(1.06);
     }
 
-    button:focus-visible {
+    .note-button:focus-visible {
       outline: 3px solid #75445f;
       outline-offset: 4px;
     }
@@ -117,6 +169,32 @@
       50% { rotate: 2deg; }
     }
 
+    @keyframes fall {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, -5vh, 0) rotate(0deg);
+      }
+      12% { opacity: 0.8; }
+      85% { opacity: 0.7; }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--drift), 110vh, 0) rotate(650deg);
+      }
+    }
+
+    @keyframes float-heart {
+      0% {
+        opacity: 0;
+        transform: translateY(0) scale(0.7) rotate(-15deg);
+      }
+      15% { opacity: 0.8; }
+      85% { opacity: 0.7; }
+      100% {
+        opacity: 0;
+        transform: translateY(-110vh) scale(1.2) rotate(20deg);
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -127,21 +205,34 @@
 </head>
 
 <body>
+  <div id="petal-layer" aria-hidden="true"></div>
+
   <main class="card">
-    <p class="small-title">Picked just for you</p>
+    <button
+      class="small-title-button"
+      id="open-note"
+      type="button"
+      aria-expanded="false"
+      aria-controls="note"
+    >
+      Picked just for you
+    </button>
+
     <h1>For Kamogelo</h1>
     <p class="subtitle">A little bouquet, with a lot of love.</p>
 
-    <svg class="bouquet" viewBox="0 0 340 300" role="img"
-         aria-labelledby="bouquet-title bouquet-description"
-         xmlns="http://www.w3.org/2000/svg">
-
+    <svg
+      class="bouquet"
+      viewBox="0 0 340 300"
+      role="img"
+      aria-labelledby="bouquet-title bouquet-description"
+      xmlns="http://www.w3.org/2000/svg"
+    >
       <title id="bouquet-title">A bouquet for Kamogelo</title>
       <desc id="bouquet-description">
         Pink, purple, and yellow flowers gathered together in a bouquet.
       </desc>
 
-      <!-- Flower stems -->
       <g fill="none" stroke="#648b69" stroke-width="5" stroke-linecap="round">
         <path d="M170 245 Q130 145 65 78"/>
         <path d="M170 245 Q145 135 118 55"/>
@@ -150,7 +241,6 @@
         <path d="M170 245 Q220 145 275 82"/>
       </g>
 
-      <!-- Leaves -->
       <g fill="#79a77b">
         <path d="M119 179 Q83 158 82 131 Q111 140 130 168Z"/>
         <path d="M205 181 Q239 158 246 132 Q216 141 196 169Z"/>
@@ -158,7 +248,6 @@
         <path d="M197 212 Q230 204 242 180 Q214 183 191 200Z"/>
       </g>
 
-      <!-- Pink flower -->
       <g class="flower" transform="translate(65 78)">
         <g fill="#ef82a8">
           <ellipse cx="0" cy="-15" rx="8" ry="15"/>
@@ -171,7 +260,6 @@
         <circle r="7" fill="#f5c45e"/>
       </g>
 
-      <!-- Yellow flower -->
       <g class="flower" transform="translate(118 55)">
         <g fill="#fff8ed">
           <ellipse cx="0" cy="-14" rx="6" ry="13"/>
@@ -186,7 +274,6 @@
         <circle r="7" fill="#eeb94d"/>
       </g>
 
-      <!-- Purple flower -->
       <g class="flower" transform="translate(170 70)">
         <g fill="#c393dc">
           <ellipse cx="0" cy="-16" rx="8" ry="15"/>
@@ -199,7 +286,6 @@
         <circle r="7" fill="#f5c45e"/>
       </g>
 
-      <!-- Peach flower -->
       <g class="flower" transform="translate(222 55)">
         <g fill="#f3a080">
           <ellipse cx="0" cy="-15" rx="8" ry="15"/>
@@ -212,7 +298,6 @@
         <circle r="7" fill="#f5c45e"/>
       </g>
 
-      <!-- Pink flower -->
       <g class="flower" transform="translate(275 82)">
         <g fill="#e9769d">
           <ellipse cx="0" cy="-15" rx="8" ry="15"/>
@@ -225,23 +310,25 @@
         <circle r="7" fill="#f5c45e"/>
       </g>
 
-      <!-- Bouquet wrapping -->
-      <path d="M83 137 Q170 170 257 137 L215 264 Q170 286 125 264Z"
-            fill="#f2d5c7" stroke="#dfb9ac" stroke-width="2"/>
-      <path d="M101 151 Q170 176 239 151 L207 255 Q170 270 133 255Z"
-            fill="#fff0e8" opacity="0.85"/>
+      <path
+        d="M83 137 Q170 170 257 137 L215 264 Q170 286 125 264Z"
+        fill="#f2d5c7"
+        stroke="#dfb9ac"
+        stroke-width="2"
+      />
+      <path
+        d="M101 151 Q170 176 239 151 L207 255 Q170 270 133 255Z"
+        fill="#fff0e8"
+        opacity="0.85"
+      />
 
-      <!-- Ribbon -->
-      <path d="M170 239
-               C151 224 137 237 145 250
-               C152 262 166 252 170 249
-               C175 252 189 262 196 250
-               C204 237 189 224 170 239Z"
-            fill="#cf6d91"/>
-      <path d="M168 248 Q149 265 145 281 Q164 275 171 256Z"
-            fill="#df8baa"/>
-      <path d="M173 248 Q192 265 196 281 Q177 275 170 256Z"
-            fill="#df8baa"/>
+      <path
+        d="M170 239 C151 224 137 237 145 250 C152 262 166 252 170 249
+           C175 252 189 262 196 250 C204 237 189 224 170 239Z"
+        fill="#cf6d91"
+      />
+      <path d="M168 248 Q149 265 145 281 Q164 275 171 256Z" fill="#df8baa"/>
+      <path d="M173 248 Q192 265 196 281 Q177 275 170 256Z" fill="#df8baa"/>
     </svg>
 
     <p class="note" id="note" aria-live="polite">
@@ -249,7 +336,13 @@
       you how loved you are. 💗
     </p>
 
-    <button id="gift-button" type="button" aria-expanded="false">
+    <button
+      class="note-button"
+      id="gift-button"
+      type="button"
+      aria-expanded="false"
+      aria-controls="note"
+    >
       Open your little note 💌
     </button>
 
@@ -257,17 +350,74 @@
   </main>
 
   <script>
-    const button = document.getElementById("gift-button");
     const note = document.getElementById("note");
+    const openNoteButton = document.getElementById("open-note");
+    const giftButton = document.getElementById("gift-button");
+    const petalLayer = document.getElementById("petal-layer");
 
-    button.addEventListener("click", function () {
+    function toggleNote() {
       const isOpen = note.classList.toggle("show");
 
-      button.setAttribute("aria-expanded", isOpen);
-      button.textContent = isOpen
+      openNoteButton.setAttribute("aria-expanded", String(isOpen));
+      giftButton.setAttribute("aria-expanded", String(isOpen));
+      giftButton.textContent = isOpen
         ? "Close your little note 💌"
         : "Open your little note 💌";
-    });
+    }
+
+    openNoteButton.addEventListener("click", toggleNote);
+    giftButton.addEventListener("click", toggleNote);
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    );
+
+    function createPetal() {
+      if (prefersReducedMotion.matches) return;
+
+      const petal = document.createElement("span");
+      const colors = ["#f3a4bd", "#e987aa", "#d9a5df", "#f8c4d3"];
+
+      petal.className = "falling-petal";
+      petal.style.setProperty("--x", `${Math.random() * 100}vw`);
+      petal.style.setProperty("--size", `${8 + Math.random() * 10}px`);
+      petal.style.setProperty("--drift", `${Math.random() * 160 - 80}px`);
+      petal.style.setProperty("--duration", `${8 + Math.random() * 7}s`);
+      petal.style.setProperty(
+        "--petal-color",
+        colors[Math.floor(Math.random() * colors.length)]
+      );
+
+      petal.addEventListener("animationend", () => petal.remove());
+      petalLayer.appendChild(petal);
+    }
+
+    function createHeart() {
+      if (prefersReducedMotion.matches) return;
+
+      const heart = document.createElement("span");
+      const colors = ["#e879a3", "#d98acb", "#f09ab0", "#bd88d8"];
+
+      heart.className = "floating-heart";
+      heart.textContent = "♥";
+      heart.style.setProperty("--x", `${Math.random() * 100}vw`);
+      heart.style.setProperty("--size", `${14 + Math.random() * 18}px`);
+      heart.style.setProperty("--duration", `${7 + Math.random() * 5}s`);
+      heart.style.setProperty(
+        "--heart-color",
+        colors[Math.floor(Math.random() * colors.length)]
+      );
+
+      heart.addEventListener("animationend", () => heart.remove());
+      petalLayer.appendChild(heart);
+    }
+
+    if (!prefersReducedMotion.matches) {
+      createPetal();
+      createHeart();
+      window.setInterval(createPetal, 500);
+      window.setInterval(createHeart, 900);
+    }
   </script>
 </body>
 </html>
