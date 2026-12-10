@@ -6,68 +6,6 @@
   <title>A Bouquet for Kamogelo</title>
 
   <style>
-    .floating-heart {
-  position: absolute;
-  bottom: -35px;
-  left: var(--x);
-  color: var(--heart-color);
-  font: var(--size) Arial, sans-serif;
-  opacity: 0;
-  animation: float-heart var(--duration) ease-in forwards;
-  text-shadow: 0 2px 5px rgba(100, 55, 85, 0.15);
-}
-
-@keyframes float-heart {
-  0% {
-    opacity: 0;
-    transform: translateY(0) scale(0.7) rotate(-15deg);
-  }
-
-  15% {
-    opacity: 0.8;
-  }
-
-  85% {
-    opacity: 0.7;
-  }
-
-  100% {
-    opacity: 0;
-    transform: translateY(-110vh) scale(1.2) rotate(20deg);
-  }
-}
-
-    .floating-heart {
-  position: absolute;
-  bottom: -35px;
-  left: var(--x);
-  color: var(--heart-color);
-  font: var(--size) Arial, sans-serif;
-  opacity: 0;
-  animation: float-heart var(--duration) ease-in forwards;
-  text-shadow: 0 2px 5px rgba(100, 55, 85, 0.15);
-}
-
-@keyframes float-heart {
-  0% {
-    opacity: 0;
-    transform: translateY(0) scale(0.7) rotate(-15deg);
-  }
-
-  15% {
-    opacity: 0.8;
-  }
-
-  85% {
-    opacity: 0.7;
-  }
-
-  100% {
-    opacity: 0;
-    transform: translateY(-110vh) scale(1.2) rotate(20deg);
-  }
-}
-
     * {
       box-sizing: border-box;
     }
@@ -78,37 +16,12 @@
       display: grid;
       place-items: center;
       padding: 24px;
-      overflow: hidden;
       background: linear-gradient(135deg, #fff4f6, #f7ecff);
       color: #59384b;
       font-family: Georgia, "Times New Roman", serif;
     }
 
-    /* Falling petals stay behind the bouquet card */
-    #petal-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    .falling-petal {
-      position: absolute;
-      top: -30px;
-      left: var(--x);
-      width: var(--size);
-      aspect-ratio: 0.72;
-      border-radius: 100% 0 100% 0;
-      background: var(--petal-color);
-      opacity: 0;
-      filter: drop-shadow(0 2px 3px rgba(100, 55, 85, 0.12));
-      animation: fall var(--duration) linear forwards;
-    }
-
     .card {
-      position: relative;
-      z-index: 1;
       width: min(100%, 440px);
       padding: 30px 22px;
       text-align: center;
@@ -204,26 +117,6 @@
       50% { rotate: 2deg; }
     }
 
-    @keyframes fall {
-      0% {
-        opacity: 0;
-        transform: translate3d(0, -5vh, 0) rotate(0deg);
-      }
-
-      12% {
-        opacity: 0.8;
-      }
-
-      85% {
-        opacity: 0.7;
-      }
-
-      100% {
-        opacity: 0;
-        transform: translate3d(var(--drift), 110vh, 0) rotate(650deg);
-      }
-    }
-
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -234,8 +127,6 @@
 </head>
 
 <body>
-  <div id="petal-layer" aria-hidden="true"></div>
-
   <main class="card">
     <p class="small-title">Picked just for you</p>
     <h1>For Kamogelo</h1>
@@ -358,8 +249,7 @@
       you how loved you are. 💗
     </p>
 
-    <button id="gift-button" type="button"
-            aria-expanded="false" aria-controls="note">
+    <button id="gift-button" type="button" aria-expanded="false">
       Open your little note 💌
     </button>
 
@@ -367,104 +257,17 @@
   </main>
 
   <script>
-    function createHeart() {
-  if (prefersReducedMotion.matches) return;
-
-  const heart = document.createElement("span");
-  const colors = ["#e879a3", "#d98acb", "#f09ab0", "#bd88d8"];
-
-  heart.className = "floating-heart";
-  heart.textContent = "♥";
-  heart.style.setProperty("--x", `${Math.random() * 100}vw`);
-  heart.style.setProperty("--size", `${14 + Math.random() * 18}px`);
-  heart.style.setProperty("--duration", `${7 + Math.random() * 5}s`);
-  heart.style.setProperty(
-    "--heart-color",
-    colors[Math.floor(Math.random() * colors.length)]
-  );
-
-  heart.addEventListener("animationend", function () {
-    heart.remove();
-  });
-
-  petalLayer.appendChild(heart);
-}
-
-if (!prefersReducedMotion.matches) {
-  window.setInterval(createHeart, 900);
-}
-
-    function createHeart() {
-  if (prefersReducedMotion.matches) return;
-
-  const heart = document.createElement("span");
-  const colors = ["#e879a3", "#d98acb", "#f09ab0", "#bd88d8"];
-
-  heart.className = "floating-heart";
-  heart.textContent = "♥";
-  heart.style.setProperty("--x", `${Math.random() * 100}vw`);
-  heart.style.setProperty("--size", `${14 + Math.random() * 18}px`);
-  heart.style.setProperty("--duration", `${7 + Math.random() * 5}s`);
-  heart.style.setProperty(
-    "--heart-color",
-    colors[Math.floor(Math.random() * colors.length)]
-  );
-
-  heart.addEventListener("animationend", function () {
-    heart.remove();
-  });
-
-  petalLayer.appendChild(heart);
-}
-
-if (!prefersReducedMotion.matches) {
-  window.setInterval(createHeart, 900);
-}
-
     const button = document.getElementById("gift-button");
     const note = document.getElementById("note");
-    const petalLayer = document.getElementById("petal-layer");
 
     button.addEventListener("click", function () {
       const isOpen = note.classList.toggle("show");
 
-      button.setAttribute("aria-expanded", String(isOpen));
+      button.setAttribute("aria-expanded", isOpen);
       button.textContent = isOpen
         ? "Close your little note 💌"
         : "Open your little note 💌";
     });
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    );
-
-    function createPetal() {
-      if (prefersReducedMotion.matches) return;
-
-      const petal = document.createElement("span");
-      const colors = ["#f3a4bd", "#e987aa", "#d9a5df", "#f8c4d3"];
-
-      petal.className = "falling-petal";
-      petal.style.setProperty("--x", `${Math.random() * 100}vw`);
-      petal.style.setProperty("--size", `${8 + Math.random() * 10}px`);
-      petal.style.setProperty("--drift", `${Math.random() * 160 - 80}px`);
-      petal.style.setProperty("--duration", `${8 + Math.random() * 7}s`);
-      petal.style.setProperty(
-        "--petal-color",
-        colors[Math.floor(Math.random() * colors.length)]
-      );
-
-      petal.addEventListener("animationend", function () {
-        petal.remove();
-      });
-
-      petalLayer.appendChild(petal);
-    }
-
-    if (!prefersReducedMotion.matches) {
-      createPetal();
-      window.setInterval(createPetal, 500);
-    }
   </script>
 </body>
 </html>
